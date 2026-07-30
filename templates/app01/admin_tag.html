@@ -1,0 +1,169 @@
+{% extends 'app01/admin.html' %}
+
+{% block css %}
+	.admin_panel{
+        position:fixed;
+        right:5%;
+        top:15%;
+        width:70%;
+        max-height:75vh;
+        border-radius:16px;
+        background: rgba(15,12,8,0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(200,170,120,0.15);
+        padding:28px 32px;
+        overflow:auto;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        animation: fadeUp 0.4s ease-out;
+        z-index:2;
+    }
+    @keyframes fadeUp {
+        from { opacity:0; transform:translateY(16px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+    .admin_panel::-webkit-scrollbar{ width:5px; }
+    .admin_panel::-webkit-scrollbar-thumb{ background:rgba(200,170,120,0.2); border-radius:4px; }
+    .admin_panel h3{
+        color:#D4B48C;
+        font-size:18px;
+        margin:0 0 20px;
+        padding-bottom:12px;
+        border-bottom:1px solid rgba(200,170,120,0.1);
+        letter-spacing:2px;
+    }
+    .panel-toolbar{
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:20px;
+    }
+    .panel-toolbar input[type="text"]{
+        flex:1;
+        padding:9px 14px;
+        border-radius:10px;
+        border:1px solid rgba(200,170,120,0.15);
+        background: rgba(255,255,255,0.04);
+        color:#D4B48C;
+        font-size:13px;
+        outline:none;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .panel-toolbar input:focus{
+        border-color: rgba(200,170,120,0.4);
+        box-shadow: 0 0 0 3px rgba(200,170,120,0.06);
+    }
+    .panel-toolbar input::placeholder{ color:rgba(158,139,120,0.5); }
+    .btn-add{
+        padding:9px 20px;
+        border-radius:10px;
+        background: linear-gradient(135deg, rgba(101,56,0,0.5), rgba(101,56,0,0.3));
+        color:#D4B48C;
+        border:1px solid rgba(200,170,120,0.2);
+        font-size:13px;
+        cursor:pointer;
+        transition: all 0.3s;
+        white-space:nowrap;
+    }
+    .btn-add:hover{
+        background: linear-gradient(135deg, rgba(101,56,0,0.7), rgba(101,56,0,0.5));
+        box-shadow:0 2px 12px rgba(101,56,0,0.2);
+        transform:translateY(-1px);
+    }
+    .admin_panel ul{
+        list-style:none;
+        padding:0;
+        margin:0;
+    }
+    .admin_panel li{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        width:100%;
+        padding:10px 16px;
+        margin-bottom:8px;
+        border-radius:10px;
+        background: rgba(255,255,255,0.03);
+        border:1px solid rgba(200,170,120,0.06);
+        color:#C8AA7A;
+        font-size:14px;
+        transition: all 0.25s;
+    }
+    .admin_panel li:hover{
+        background: rgba(200,170,120,0.06);
+        border-color: rgba(200,170,120,0.12);
+    }
+    .delete-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:36px;
+        height:22px;
+        border-radius:8px;
+        font-size:11px;
+        background: rgba(220,60,60,0.12);
+        color:#e66;
+        border:1px solid rgba(220,60,60,0.2);
+        cursor:pointer;
+        transition: all 0.25s;
+    }
+    .delete-btn:hover{
+        background: rgba(220,60,60,0.25);
+        border-color: rgba(220,60,60,0.4);
+        transform:scale(1.05);
+    }
+{% endblock %}
+
+{% block tag %}
+	<div class="admin_panel">
+        <h3>歌曲标签管理</h3>
+        <div class="panel-toolbar">
+            <input type="text" placeholder="输入新标签名称">
+            <button type="button" class="btn btn-add">添加</button>
+        </div>
+        {% csrf_token %}
+        <ul>
+            {% for tag in request.user.tag.all %}
+                <li class="tag_obj">
+                    <span>{{ tag.tag_name }}</span>
+                    <span style="display: none;">{{ tag.id }}</span>
+                    <span class="delete-btn delete">删除</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block js %}
+	let button = document.getElementsByClassName('delete');
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function tagEdit(kind, content){
+        axios({
+                headers:{
+                        'X-CSRFToken': csrf,
+                    },
+                url:`/app01/admin_tag/${kind}/`,
+                method:'post',
+                params:{'content':content},
+            }).then((response)=>{
+                window.location.href = response.data.message;
+            })
+    }
+
+    let add = document.getElementsByClassName('btn');
+
+    add[0].addEventListener('click',()=>{
+        let add_tag = add[0].previousElementSibling.value;
+        if(add_tag){
+            tagEdit('add', add_tag);
+        }
+    })
+
+    Array.from(button).forEach((key,index)=>{
+        key.addEventListener('click',()=>{
+            let tag_id = key.previousElementSibling.innerText;
+            tagEdit('delete', tag_id);
+        })
+    })
+{% endblock %}

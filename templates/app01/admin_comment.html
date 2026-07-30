@@ -1,0 +1,118 @@
+{% extends 'app01/admin.html' %}
+
+{% block css %}
+    .admin_panel{
+        position:fixed;
+        right:5%;
+        top:15%;
+        width:70%;
+        max-height:75vh;
+        border-radius:16px;
+        background: rgba(15,12,8,0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(200,170,120,0.15);
+        padding:28px 32px;
+        overflow:auto;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        animation: fadeUp 0.4s ease-out;
+        z-index:2;
+    }
+    @keyframes fadeUp {
+        from { opacity:0; transform:translateY(16px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+    .admin_panel::-webkit-scrollbar{ width:5px; }
+    .admin_panel::-webkit-scrollbar-thumb{ background:rgba(200,170,120,0.2); border-radius:4px; }
+    .admin_panel h3{
+        color:#D4B48C;
+        font-size:18px;
+        margin:0 0 20px;
+        padding-bottom:12px;
+        border-bottom:1px solid rgba(200,170,120,0.1);
+        letter-spacing:2px;
+    }
+    .admin_panel ul{
+        list-style:none;
+        padding:0;
+        margin:0;
+    }
+    .admin_panel li{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        width:100%;
+        padding:10px 16px;
+        margin-bottom:8px;
+        border-radius:10px;
+        background: rgba(255,255,255,0.03);
+        border:1px solid rgba(200,170,120,0.06);
+        color:#C8AA7A;
+        font-size:13px;
+        transition: all 0.25s;
+    }
+    .admin_panel li:hover{
+        background: rgba(200,170,120,0.06);
+        border-color: rgba(200,170,120,0.12);
+    }
+    .delete-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:36px;
+        height:22px;
+        border-radius:8px;
+        font-size:11px;
+        background: rgba(220,60,60,0.12);
+        color:#e66;
+        border:1px solid rgba(220,60,60,0.2);
+        cursor:pointer;
+        transition: all 0.25s;
+        flex-shrink:0;
+        margin-left:12px;
+    }
+    .delete-btn:hover{
+        background: rgba(220,60,60,0.25);
+        border-color: rgba(220,60,60,0.4);
+        transform:scale(1.05);
+    }
+{% endblock %}
+
+{% block comment %}
+    <div class="admin_panel">
+        <h3>歌曲评论删除</h3>
+        {% csrf_token %}
+        <ul>
+            {% for music in request.user.music.all %}
+                {% for  comment in music.comment.all %}
+                    <li class="comment_obj">
+                        <span style="flex:1;">{{ comment.user.username }} 对 {{ comment.music.music_name }} 的评论：{{ comment.comment }}</span>
+                        <span style="display: none;">{{ comment.id }}</span>
+                        <span class="delete-btn delete">删除</span>
+                    </li>
+                {% endfor %}
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block js %}
+    let button = document.getElementsByClassName('delete');
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    Array.from(button).forEach((key,index)=>{
+        key.addEventListener('click',()=>{
+            let comment_id = key.previousElementSibling.innerText;
+            axios({
+                headers:{
+                        'X-CSRFToken': csrf,
+                    },
+                url:'/app01/admin_comment/',
+                method:'post',
+                params:{'comment_id':comment_id},
+            }).then((response)=>{
+                window.location.href = response.data.message;
+            })
+        })
+    })
+{% endblock %}

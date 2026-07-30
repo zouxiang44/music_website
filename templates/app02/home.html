@@ -1,0 +1,460 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>音渡</title>
+    <link rel="shortcut icon" href='{% static 'img/website_loge.svg' %}'>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Noto+Serif+SC:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* ═══════════════════════════════════════════
+           音渡 — Vinyl Noir Theme
+           ═══════════════════════════════════════════ */
+        :root {
+            --gold: #D4B48C;
+            --gold-dim: #C89A6B;
+            --gold-bright: #E8CFA0;
+            --amber: #DCC2A0;
+            --brown: #8F7A66;
+            --brown-dark: #6B5A4A;
+            --surface: rgba(18, 14, 10, 0.65);
+            --surface-hover: rgba(28, 22, 16, 0.75);
+            --border: rgba(200, 170, 120, 0.12);
+            --border-hover: rgba(200, 170, 120, 0.25);
+            --text: #C8AA7A;
+            --text-muted: #8F7A66;
+            --danger: #E86B6B;
+            --radius: 16px;
+            --radius-sm: 10px;
+            --font-display: 'Cormorant Garamond', 'Noto Serif SC', serif;
+            --font-body: 'Noto Serif SC', 'Cormorant Garamond', serif;
+            --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-body);
+            color: var(--text);
+            background: #1a1410;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Ambient background glow ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 25% 40%, rgba(180, 130, 60, 0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 60% at 75% 60%, rgba(140, 90, 40, 0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Grain overlay for texture ── */
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-size: 200px;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(200,170,120,0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(200,170,120,0.3); }
+
+        /* ── Keyframes ── */
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes breathe {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.7; }
+        }
+
+        /* ── Vinyl record ── */
+        #vinyl {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spin 4s linear infinite;
+            animation-play-state: paused;
+            flex-shrink: 0;
+            position: relative;
+            box-shadow:
+                0 0 0 3px rgba(200,170,120,0.08),
+                0 0 20px 4px rgba(0,0,0,0.5),
+                0 0 40px 8px rgba(60,40,20,0.3);
+            transition: box-shadow 0.4s var(--ease);
+        }
+        #vinyl:hover {
+            box-shadow:
+                0 0 0 3px rgba(200,170,120,0.15),
+                0 0 25px 6px rgba(0,0,0,0.6),
+                0 0 50px 12px rgba(60,40,20,0.4);
+        }
+        #music_picture {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* ── Volume slider ── */
+        #volumeSlider::-webkit-slider-thumb {
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--gold);
+            border: 2px solid rgba(0,0,0,0.3);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s var(--ease), background 0.2s;
+            box-shadow: 0 0 6px rgba(200,170,120,0.3);
+        }
+        #volumeSlider::-webkit-slider-thumb:hover {
+            background: var(--gold-bright);
+            transform: scale(1.3);
+        }
+        #volumeSlider::-webkit-slider-runnable-track {
+            height: 3px;
+            background: rgba(200,170,120,0.1);
+            border-radius: 2px;
+        }
+        #volumeSlider {
+            outline: none;
+            width: 100%;
+            margin: 0;
+        }
+
+        /* ── Music list panel ── */
+        .list_music {
+            position: fixed;
+            height: 82%;
+            width: 38%;
+            right: 0;
+            top: 9%;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            backdrop-filter: blur(24px) saturate(1.2);
+            -webkit-backdrop-filter: blur(24px) saturate(1.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            animation: fadeInUp 0.8s var(--ease) 0.3s both;
+            box-shadow:
+                0 8px 40px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(200,170,120,0.05);
+        }
+        .list_music::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(200,170,120,0.2), transparent);
+        }
+        .list_music > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        {% block css %}
+        {% endblock %}
+
+    </style>
+</head>
+<body>
+
+<!-- ═══ Background image ═══ -->
+<div style="position:fixed;inset:0;z-index:-1;">
+    <img src="{% static 'img/website_background.jpg' %}"
+         style="width:100%;height:100%;object-fit:cover;opacity:0.55;"
+         alt="">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(8,6,4,0.3) 0%, rgba(8,6,4,0.7) 100%);"></div>
+</div>
+
+<!-- ═══ Player card ═══ -->
+<div class="running_music" style="position:fixed;width:40%;left:3%;top:9%;">
+    <script src="https://unpkg.com/wavesurfer.js@7"></script>
+
+    <div style="
+        max-width: 500px;
+        background: var(--surface);
+        backdrop-filter: blur(32px) saturate(1.3);
+        -webkit-backdrop-filter: blur(32px) saturate(1.3);
+        border-radius: 24px;
+        padding: 32px;
+        font-family: var(--font-display);
+        border: 1px solid var(--border);
+        box-shadow:
+            0 12px 48px rgba(0,0,0,0.4),
+            0 1px 0 rgba(200,170,120,0.06) inset;
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.8s var(--ease) 0.1s both;
+    ">
+        <!-- Top shimmer line -->
+        <div style="position:absolute;top:0;left:0;right:0;height:1px;
+            background:linear-gradient(90deg, transparent 10%, rgba(200,170,120,0.25) 50%, transparent 90%);"></div>
+
+        <!-- ── Vinyl + Title ── -->
+        <div style="display:flex;gap:24px;align-items:center;margin-bottom:32px;">
+            <div id="vinyl">
+                <img id="music_picture" src="" alt="">
+            </div>
+            <div style="min-width:0;">
+                <div style="color:var(--gold);font-size:26px;letter-spacing:3px;font-weight:300;
+                    line-height:1.2;text-shadow:0 2px 12px rgba(0,0,0,0.4);">音渡 · 浮声旧梦</div>
+                <div id="music_name" style="color:var(--brown);font-size:18px;font-style:italic;
+                    margin-top:6px;font-weight:300;letter-spacing:1px;">昨夜派对</div>
+            </div>
+        </div>
+
+        <!-- ── Waveform ── -->
+        <div style="margin-bottom:28px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+                <span style="color:var(--amber);font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:400;">此刻播放</span>
+                <span style="color:var(--brown-dark);font-size:11px;letter-spacing:1px;">⟡ 旧梦回声 ⟡</span>
+            </div>
+            <div id="waveform" style="margin-bottom:16px;border-radius:8px;overflow:hidden;"></div>
+        </div>
+
+        <!-- ── Controls ── -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <div style="display:flex;align-items:center;gap:16px;">
+                <button id="playBtn" style="
+                    background: rgba(200,170,120,0.08);
+                    border: 1px solid rgba(200,170,120,0.15);
+                    color: var(--gold);
+                    font-size: 20px;
+                    cursor: pointer;
+                    width: 48px; height: 48px;
+                    display: flex; align-items: center; justify-content: center;
+                    border-radius: 50%;
+                    transition: all 0.3s var(--ease);
+                    backdrop-filter: blur(8px);
+                ">▶</button>
+                <span id="time" style="color:var(--brown);font-size:13px;letter-spacing:2px;font-variant-numeric:tabular-nums;">00:00 / 03:45</span>
+            </div>
+
+            <div style="position:relative;">
+                <span id="volumeIcon" style="color:var(--brown);font-size:18px;cursor:pointer;
+                    padding:6px;border-radius:8px;transition:all 0.2s;
+                    display:inline-flex;align-items:center;justify-content:center;">♬</span>
+                <div id="volumeModal" style="
+                    display:none;
+                    position:absolute;
+                    bottom:36px;right:-8px;
+                    background:rgba(14,11,8,0.92);
+                    backdrop-filter:blur(16px);
+                    border:1px solid rgba(200,170,120,0.12);
+                    padding:12px 16px;
+                    border-radius:12px;
+                    width:150px;
+                    box-shadow:0 8px 32px rgba(0,0,0,0.5);
+                ">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="color:var(--brown-dark);font-size:10px;">⚈</span>
+                        <div style="flex:1;position:relative;">
+                            <div id="volumeProgress" style="width:70%;height:3px;background:linear-gradient(90deg,var(--gold-dim),var(--gold));
+                                border-radius:2px;transition:width 0.1s;"></div>
+                            <input id="volumeSlider" type="range" min="0" max="100" value="70"
+                                style="position:absolute;top:-5px;left:0;width:100%;height:13px;
+                                appearance:none;background:transparent;cursor:pointer;">
+                        </div>
+                        <span id="volumePercent" style="color:var(--brown);font-size:10px;min-width:28px;text-align:right;">70%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Like / Dislike / Comment (DO NOT CHANGE STRUCTURE) ── -->
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:28px;
+             border-top:1px solid rgba(200,170,120,0.08);padding-top:20px;">
+            <div class="up" style="display:flex;align-items:center;gap:8px;cursor:pointer;
+                padding:6px 10px;border-radius:10px;transition:background 0.2s;"
+                onmouseover="this.style.background='rgba(200,170,120,0.06)'"
+                onmouseout="this.style.background='transparent'">
+                <span style="color:#FF6B6B;font-size:18px;cursor:pointer;">❤️</span>
+                <span style="color:var(--brown);font-size:13px;"></span>
+            </div>
+            <div class="down" style="display:flex;align-items:center;gap:8px;cursor:pointer;
+                padding:6px 10px;border-radius:10px;transition:background 0.2s;"
+                onmouseover="this.style.background='rgba(200,170,120,0.06)'"
+                onmouseout="this.style.background='transparent'">
+                <span style="color:#FF6B6B;font-size:18px;cursor:pointer;">💔</span>
+                <span style="color:var(--brown);font-size:13px;"></span>
+            </div>
+            <div class="comment" style="display:flex;align-items:center;gap:8px;cursor:pointer;
+                padding:6px 10px;border-radius:10px;transition:background 0.2s;"
+                onmouseover="this.style.background='rgba(200,170,120,0.06)'"
+                onmouseout="this.style.background='transparent'">
+                <span style="color:#FF6B6B;font-size:18px;cursor:pointer;">☷</span>
+                <span style="color:var(--brown);font-size:13px;"></span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ═══ Comment panel ═══ -->
+<div class='comment_legion' style="position:fixed;top:30%;left:41%;text-align: center;
+            border:3px solid rgb(70,60,41);
+            width:12%;height:50%;
+            color: #8F7A66;
+            font-size: 10px;
+            background-color: rgba(35, 30, 24, 0.53);
+            padding:5px;
+            margin:5px;
+            border-radius: 5px;">
+</div>
+
+<!-- ═══ User nav ═══ -->
+<div class="admin" style="position:fixed;line-height:30px;top:0;right:0;z-index:100;
+    padding:16px 24px;display:flex;align-items:center;gap:12px;animation:fadeIn 0.6s var(--ease) 0.5s both;">
+
+    {% if request.user.is_authenticated %}
+        <span style="display:inline-block;width:40px;height:40px;
+                     overflow:hidden;border-radius:50%;
+                     border:2px solid rgba(200,170,120,0.2);
+                     box-shadow:0 0 12px rgba(0,0,0,0.3);
+                     transition:border-color 0.3s;"
+              onmouseover="this.style.borderColor='rgba(200,170,120,0.5)'"
+              onmouseout="this.style.borderColor='rgba(200,170,120,0.2)'">
+            <img src="/media/{{ request.user.avatar }}" alt="" style="width:40px;height:40px;object-fit:cover;">
+        </span>
+        <a href="{% url 'app01:Admin' %}" style="text-decoration:none;color:var(--gold);
+            font-size:13px;letter-spacing:1px;transition:color 0.25s;
+            padding:4px 12px;border-radius:8px;"
+            onmouseover="this.style.color='var(--gold-bright)';this.style.background='rgba(200,170,120,0.06)'"
+            onmouseout="this.style.color='var(--gold)';this.style.background='transparent'">个人管理</a>
+    {% else %}
+        <a href="{% url 'app01:Register' %}" style="text-decoration:none;color:var(--brown);
+            font-size:13px;letter-spacing:1px;transition:all 0.25s;
+            padding:4px 12px;border-radius:8px;"
+            onmouseover="this.style.color='var(--gold)'"
+            onmouseout="this.style.color='var(--brown)'">注册</a>
+        <a href="{% url 'app01:Login' %}" style="text-decoration:none;color:var(--gold);
+            font-size:13px;letter-spacing:1px;transition:all 0.25s;
+            padding:6px 16px;border-radius:8px;
+            border:1px solid rgba(200,170,120,0.15);"
+            onmouseover="this.style.borderColor='rgba(200,170,120,0.35)';this.style.background='rgba(200,170,120,0.06)'"
+            onmouseout="this.style.borderColor='rgba(200,170,120,0.15)';this.style.background='transparent'">登录</a>
+    {% endif %}
+
+</div>
+
+<!-- ═══ Music list ═══ -->
+<div class="list_music">
+    {% block list_music %}
+    {% endblock %}
+</div>
+
+{% include 'beianhao.html' %}
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+<script>
+        const ws = WaveSurfer.create({
+            container: '#waveform',
+            waveColor: 'rgba(200,170,120,0.15)',
+            progressColor: 'rgba(200,170,120,0.5)',
+            cursorColor: 'rgba(200,170,120,0.4)',
+            cursorWidth: 1,
+            barWidth: 2,
+            barGap: 2,
+            barRadius: 2,
+            height: 48,
+            normalize: true,
+            url: null,
+        });
+</script>
+
+{% block js %}
+{% endblock %}
+
+<script>
+        const btn = document.getElementById('playBtn');
+        const vinyl = document.getElementById('vinyl');
+        const volumeIcon = document.getElementById('volumeIcon');
+        const volumeModal = document.getElementById('volumeModal');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const volumeProgress = document.getElementById('volumeProgress');
+        const volumePercent = document.getElementById('volumePercent');
+
+        ws.on('play', () => {
+            btn.innerHTML = '⏸';
+            vinyl.style.animationPlayState = 'running';
+        });
+
+        ws.on('pause', () => {
+            btn.innerHTML = '▶';
+            vinyl.style.animationPlayState = 'paused';
+        });
+
+        ws.on('ready', () => {
+            const m = Math.floor(ws.getDuration() / 60);
+            const s = Math.floor(ws.getDuration() % 60);
+            document.getElementById('time').textContent = `00:00 / ${m}:${s.toString().padStart(2,'0')}`;
+            ws.setVolume(0.7);
+            ws.playPause();
+        });
+
+        ws.on('timeupdate', () => {
+            const c = Math.floor(ws.getCurrentTime());
+            const t = Math.floor(ws.getDuration());
+            document.getElementById('time').textContent = `${Math.floor(c/60)}:${(c%60).toString().
+            padStart(2,'0')} / ${Math.floor(t/60)}:${(t%60).toString().padStart(2,'0')}`;
+        });
+
+        btn.addEventListener('click', () => ws.playPause());
+
+        volumeIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            volumeModal.style.display = volumeModal.style.display === 'none' ? 'block' : 'none';
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!volumeIcon.contains(e.target) && !volumeModal.contains(e.target)) {
+                volumeModal.style.display = 'none';
+            }
+        });
+
+        volumeSlider.addEventListener('input', (e) => {
+            const val = e.target.value;
+            volumeProgress.style.width = val + '%';
+            volumePercent.textContent = val + '%';
+            ws.setVolume(val / 100);
+        });
+</script>
+</body>
+</html>

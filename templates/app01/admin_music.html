@@ -1,0 +1,239 @@
+{% extends 'app01/admin.html' %}
+
+{% block css %}
+	.admin_panel{
+        position:fixed;
+        right:5%;
+        top:15%;
+        width:70%;
+        max-height:75vh;
+        border-radius:16px;
+        background: rgba(15,12,8,0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(200,170,120,0.15);
+        padding:28px 32px;
+        overflow:auto;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        animation: fadeUp 0.4s ease-out;
+        z-index:2;
+    }
+    @keyframes fadeUp {
+        from { opacity:0; transform:translateY(16px); }
+        to { opacity:1; transform:translateY(0); }
+    }
+    .admin_panel::-webkit-scrollbar{ width:5px; }
+    .admin_panel::-webkit-scrollbar-thumb{ background:rgba(200,170,120,0.2); border-radius:4px; }
+    .admin_panel h3{
+        color:#D4B48C;
+        font-size:18px;
+        margin:0 0 20px;
+        padding-bottom:12px;
+        border-bottom:1px solid rgba(200,170,120,0.1);
+        letter-spacing:2px;
+    }
+    .add_music{
+        padding:16px;
+        border-radius:12px;
+        background: rgba(255,255,255,0.02);
+        border:1px solid rgba(200,170,120,0.08);
+        margin-bottom:20px;
+    }
+    .add_music p{
+        margin:8px 0;
+        color:#C8AA7A;
+        font-size:13px;
+        display:flex;
+        align-items:center;
+        gap:8px;
+    }
+    .add_music p span{
+        color:#9E8B78;
+        min-width:80px;
+        flex-shrink:0;
+    }
+    .add_music input[type="text"]{
+        padding:7px 12px;
+        border-radius:8px;
+        border:1px solid rgba(200,170,120,0.15);
+        background: rgba(255,255,255,0.04);
+        color:#D4B48C;
+        font-size:13px;
+        outline:none;
+        transition: border-color 0.3s;
+        flex:1;
+    }
+    .add_music input[type="text"]:focus{
+        border-color: rgba(200,170,120,0.4);
+    }
+    .add_music input[type="file"]{
+        font-size:12px;
+        color:#9E8B78;
+    }
+    .add_music input[type="radio"],
+    .add_music input[type="checkbox"]{
+        accent-color:#C89A6B;
+    }
+    .btn-add{
+        padding:9px 20px;
+        border-radius:10px;
+        background: linear-gradient(135deg, rgba(101,56,0,0.5), rgba(101,56,0,0.3));
+        color:#D4B48C;
+        border:1px solid rgba(200,170,120,0.2);
+        font-size:13px;
+        cursor:pointer;
+        transition: all 0.3s;
+        margin-top:8px;
+    }
+    .btn-add:hover{
+        background: linear-gradient(135deg, rgba(101,56,0,0.7), rgba(101,56,0,0.5));
+        box-shadow:0 2px 12px rgba(101,56,0,0.2);
+        transform:translateY(-1px);
+    }
+    .admin_panel ul{
+        list-style:none;
+        padding:0;
+        margin:0;
+    }
+    .admin_panel li{
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        width:100%;
+        padding:10px 16px;
+        margin-bottom:8px;
+        border-radius:10px;
+        background: rgba(255,255,255,0.03);
+        border:1px solid rgba(200,170,120,0.06);
+        color:#C8AA7A;
+        font-size:13px;
+        transition: all 0.25s;
+        gap:8px;
+    }
+    .admin_panel li:hover{
+        background: rgba(200,170,120,0.06);
+        border-color: rgba(200,170,120,0.12);
+    }
+    .delete-btn{
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        width:36px;
+        height:22px;
+        border-radius:8px;
+        font-size:11px;
+        background: rgba(220,60,60,0.12);
+        color:#e66;
+        border:1px solid rgba(220,60,60,0.2);
+        cursor:pointer;
+        transition: all 0.25s;
+        flex-shrink:0;
+    }
+    .delete-btn:hover{
+        background: rgba(220,60,60,0.25);
+        border-color: rgba(220,60,60,0.4);
+        transform:scale(1.05);
+    }
+{% endblock %}
+
+{% block music %}
+	<div class="admin_panel">
+        <h3>歌曲管理</h3>
+        <form action="" class="add_music">
+            {% csrf_token %}
+            <p><span>歌名</span><input type="text" name="music_name" id="name"></p>
+            <p><span>歌曲文件</span><input type="file" name="music_content" id="content"></p>
+            <p><span>旋转胶片</span><input type="file" name="music_picture" id="picture"></p>
+            <p><span>你的分类</span>
+                {% for category in request.user.category.all %}
+                    {{ category.category_name }}<span style="display: none;">{{ category.id }}</span>
+                    <input type="radio" name="category" value="{{ category.category_name }}" class="category">
+                {% endfor %}
+            </p>
+            <p><span>你的标签</span>
+                {% for tag in request.user.tag.all %}
+                    {{ tag.tag_name }}<span style="display: none;">{{ tag.id }}</span>
+                    <input type="checkbox" name="tag" value="{{ tag.tag_name }}" class="tag">
+                {% endfor %}
+            </p>
+            <button type="button" class="btn btn-add">添加</button>
+        </form>
+
+        <ul>
+            {% for music in request.user.music.all %}
+                <li class="tag_obj">
+                    <span style="flex:1;">
+                        <strong>{{ music.music_name }}</strong>
+                        <span style="font-size:11px;color:#9E8B78;margin-left:8px;">
+                            👍{{ music.like_num }} 👎{{ music.dislike_num }} 💬{{ music.comment_num }}
+                        </span>
+                    </span>
+                    <span style="display: none;">{{ music.id }}</span>
+                    <span class="delete-btn delete">删除</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+{% endblock %}
+
+{% block js %}
+    let form = document.getElementsByClassName('form');
+    let add_button = document.getElementsByClassName('btn');
+	let edit_button = document.getElementsByClassName('edit');
+	let delete_button = document.getElementsByClassName('delete');
+
+    const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    function musicEdit(kind, form_data){
+        axios({
+                headers:{
+                        'X-CSRFToken': csrf,
+                    },
+                url:`/app01/admin_music/${kind}/`,
+                method:'post',
+                data:form_data,
+            }).then((response)=>{
+                window.location.href = response.data.message;
+            })
+    }
+
+    add_button[0].addEventListener('click',()=>{
+        let category = document.getElementsByClassName('category');
+        let tag = document.getElementsByClassName('tag');
+        let form_data = new FormData();
+
+        let name = document.getElementById('name').value;
+        let content_file = document.getElementById('content').files[0];
+        let picture_file = document.getElementById('picture').files[0];
+
+        let Tag = [];
+        let Category = null
+        Array.from(tag).forEach(function(key, index){
+            if(key.checked){
+                Tag.push(key.previousElementSibling.innerText);
+            }
+        })
+        Array.from(category).forEach(function(key, index){
+            if(key.checked){
+                Category = key.previousElementSibling.innerText;
+            }
+        })
+
+        form_data.append('name',name);
+        form_data.append('content_file',content_file);
+        form_data.append('picture_file',picture_file);
+        if(Category){
+            form_data.append('category',Category);
+        }
+        form_data.append('tag',Tag);
+
+        musicEdit('add',form_data);
+    })
+
+    Array.from(delete_button).forEach((key,index)=>{
+        key.addEventListener('click',()=>{
+            let music_id = key.previousElementSibling.innerText;
+            musicEdit('delete', music_id);
+        })
+    })
+{% endblock %}

@@ -1,0 +1,287 @@
+{% extends 'app02/home.html' %}
+
+{% block css %}
+    /* ── Music list items ── */
+    .lm-header {
+        padding: 20px 24px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .lm-header a {
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 12px;
+        letter-spacing: 1px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        transition: all 0.25s var(--ease);
+        border: 1px solid transparent;
+    }
+    .lm-header a:hover {
+        color: var(--gold);
+        border-color: rgba(200,170,120,0.15);
+        background: rgba(200,170,120,0.04);
+    }
+    .lm-header span {
+        color: var(--brown-dark);
+        font-size: 12px;
+        letter-spacing: 0.5px;
+    }
+
+    .lm-list {
+        list-style: none;
+        margin: 0;
+        padding: 8px 0;
+        flex: 1;
+        overflow-y: auto;
+    }
+
+    .music_one {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 24px;
+        margin: 2px 8px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: all 0.25s var(--ease);
+        border: 1px solid transparent;
+        position: relative;
+    }
+    .music_one::before {
+        content: '';
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 0;
+        background: linear-gradient(180deg, var(--gold), var(--gold-dim));
+        border-radius: 2px;
+        transition: height 0.3s var(--ease);
+    }
+    .music_one:hover {
+        background: rgba(200,170,120,0.04);
+        border-color: rgba(200,170,120,0.06);
+    }
+    .music_one:hover::before {
+        height: 20px;
+    }
+
+    .music_one_name {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--gold);
+        letter-spacing: 0.5px;
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-left: 8px;
+    }
+
+    .music_one_tags {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+    .music_one_tags span {
+        font-size: 10px;
+        color: var(--brown-dark);
+        padding: 2px 7px;
+        border-radius: 4px;
+        background: rgba(200,170,120,0.04);
+        border: 1px solid rgba(200,170,120,0.06);
+        letter-spacing: 0.3px;
+    }
+
+    .music_one_create_time {
+        font-size: 10px;
+        color: var(--brown-dark);
+        flex-shrink: 0;
+        letter-spacing: 0.5px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .music_one a {
+        text-decoration: none;
+        color: var(--brown);
+        font-size: 10px;
+        transition: color 0.2s;
+        flex-shrink: 0;
+    }
+    .music_one a:hover {
+        color: var(--gold);
+    }
+
+    /* ── Now playing indicator ── */
+    .music_one.playing {
+        background: rgba(200,170,120,0.06);
+        border-color: rgba(200,170,120,0.1);
+    }
+    .music_one.playing .music_one_name {
+        color: var(--gold-bright);
+    }
+    .music_one.playing::before {
+        height: 24px;
+        background: var(--gold);
+    }
+{% endblock %}
+
+{% block list_music %}
+    <div class="lm-header">
+        <a href="{% url 'home' %}">← 返回主页</a>
+        <span>{{ author }}的歌曲</span>
+    </div>
+    <ul class="lm-list">
+        {% for music in list_music %}
+            <li class="music_one">
+                 <span class="music_one_name">{{ music.music_name }}</span>
+                 <span style="display: none;">{{ music.music }}</span>
+                 <span style="display: none;">{{ music.music_picture }}</span>
+                 <span style="display: none;">{{ music.like_num }}</span>
+                 <span style="display: none;">{{ music.dislike_num }}</span>
+                 <span style="display: none;">{{ music.comment_num }}</span>
+                 <span style="display: none;">{{ music.id }}</span>
+
+                 <div class="music_one_tags">
+                     {% for tag in music.tags.all %}
+                         <span>#{{ tag.tag_name }}</span>
+                     {% endfor %}
+                     <span>{{ music.category.category_name }}</span>
+                 </div>
+
+                 <span class="music_one_create_time">{{ music.created_time|date:'Y-m' }}</span>
+
+                <a href="{% url 'home' %}?author={{ music.user.id }}">
+                    {{ music.user.username }}
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+
+{% block js %}
+
+    <script>
+        let music_one_element = document.getElementsByClassName('music_one');
+        let up = document.getElementsByClassName('up');
+        let down = document.getElementsByClassName('down');
+        let comment = document.getElementsByClassName('comment');
+        let comment_legion = document.getElementsByClassName('comment_legion');
+        let comment_is_open = false;
+        let comment_is_acquired = false;
+
+        let current_music_id = null;
+        let current_playing_el = null;
+        Array.from(music_one_element).forEach(function (key,index){
+          key.addEventListener('click', function(){
+              let url = key.children[1].innerText;
+              let picture_url = key.children[2].innerText;
+              ws.load('/media/'+url);
+
+              let music_picture = document.getElementById('music_picture');
+              music_picture.src = '/media/'+picture_url;
+
+              let show_name= document.getElementById('music_name');
+              let get_name = key.children[0].innerText;
+              show_name.innerText = get_name;
+
+              up[0].children[1].innerText = key.children[3].innerText;
+              down[0].children[1].innerText = key.children[4].innerText;
+              comment[0].children[1].innerText = key.children[5].innerText;
+              let music_id = key.children[6].innerText;
+              current_music_id = music_id;
+
+              /* highlight playing row */
+              if (current_playing_el) current_playing_el.classList.remove('playing');
+              key.classList.add('playing');
+              current_playing_el = key;
+
+              comment_is_acquired = false;
+              comment_is_open = false;
+              comment_legion[0].innerHTML =
+                  `<form action="/app02/Comments/?user_id={{ request.user.id }}&music_id=${ current_music_id }" method="post">`
+                  +'{% csrf_token %}'
+                  +'<input style="width:100px" type="text" name="content"><button type="submit">提交</button></form>';
+              comment_legion[0].style.display = 'none';
+          })
+        })
+
+        function send(user_id,music_id,kind){
+            axios({
+                    method:'get',
+                    url:'/app02/LikeOrDislike/',
+                    params:{
+                        user_id: user_id,
+                        music_id:music_id,
+                        kind:kind,
+                    },
+            }).then(function(response){
+                if(kind==='up'){
+                    let legion = up[0].children[1]
+                    if(response.data.message===1){
+                        legion.innerText = parseInt(legion.innerText) + 1
+                    }else{
+                        legion.innerText = parseInt(legion.innerText) - 1
+                    }
+                }else{
+                    let legion = down[0].children[1]
+                    if(response.data.message===1){
+                        legion.innerText = parseInt(legion.innerText) + 1
+                    }else{
+                        legion.innerText = parseInt(legion.innerText) - 1
+                    }
+                }
+            })
+        }
+
+        up[0].addEventListener('click', function(){
+            send({{ request.user.id }}, current_music_id, 'up');
+        })
+
+        down[0].addEventListener('click', function(){
+            send({{ request.user.id }}, current_music_id, 'down');
+        })
+
+        comment_legion[0].style.display = 'none';
+        comment[0].addEventListener('click', function(){
+            if(!comment_is_acquired) {
+                axios({
+                    url: '/app02/Comments/',
+                    method: 'get',
+                    params: {
+                        music_id: current_music_id,
+                    }
+                }).then((response) => {
+                    let data = response.data;
+                    if (data.code === 200) {
+                        for (let comment in data.message) {
+                            let user = data.message[comment][0];
+                            let content = data.message[comment][1];
+                            let comment_one = document.createElement('p');
+                            comment_one.style.fontSize = '10px';
+                            comment_one.innerText = user + ':' + content;
+                            comment_legion[0].appendChild(comment_one);
+                        }
+                    } else {
+                        let comment_one = document.createElement('p');
+                        comment_one.innerText = data.message;
+                        comment_legion[0].appendChild(comment_one);
+                    }
+                })
+                comment_is_acquired = true;
+            }
+            if(!comment_is_open){
+                comment_legion[0].style.display = 'block';
+            }else{
+                comment_legion[0].style.display = 'none';
+            }
+            comment_is_open = !comment_is_open;
+         })
+    </script>
+{% endblock %}

@@ -1,0 +1,186 @@
+{% extends 'app01/admin.html' %}
+
+{% block css %}
+    .user_panel{
+        position:fixed;
+        left:50%;
+        top:18%;
+        transform:translateX(-50%);
+        width:380px;
+        border-radius:16px;
+        background: rgba(15,12,8,0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(200,170,120,0.15);
+        padding:28px 32px;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+        animation: fadeUp 0.4s ease-out;
+        z-index:2;
+    }
+    @keyframes fadeUp {
+        from { opacity:0; transform:translateX(-50%) translateY(16px); }
+        to { opacity:1; transform:translateX(-50%) translateY(0); }
+    }
+    .user_panel h3{
+        color:#D4B48C;
+        font-size:18px;
+        margin:0 0 20px;
+        padding-bottom:12px;
+        border-bottom:1px solid rgba(200,170,120,0.1);
+        letter-spacing:2px;
+        text-align:center;
+    }
+    .user_panel form p{
+        display:flex;
+        align-items:center;
+        margin:10px 0;
+        color:#C8AA7A;
+        font-size:13px;
+        gap:8px;
+    }
+    .user_panel form p:first-child{
+        margin-top:0;
+    }
+    .user_panel form p span{
+        color:#9E8B78;
+        min-width:70px;
+        flex-shrink:0;
+    }
+    .user_panel input[type="text"],
+    .user_panel input[type="password"]{
+        flex:1;
+        padding:9px 14px;
+        border-radius:10px;
+        border:1px solid rgba(200,170,120,0.15);
+        background: rgba(255,255,255,0.04);
+        color:#D4B48C;
+        font-size:13px;
+        outline:none;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .user_panel input:focus{
+        border-color: rgba(200,170,120,0.4);
+        box-shadow: 0 0 0 3px rgba(200,170,120,0.06);
+    }
+    .user_panel input::placeholder{ color:rgba(158,139,120,0.5); }
+    .avatar-section{
+        display:flex;
+        align-items:center;
+        gap:12px;
+        margin:16px 0;
+        padding:12px;
+        border-radius:12px;
+        background: rgba(255,255,255,0.02);
+        border:1px dashed rgba(200,170,120,0.12);
+        cursor:pointer;
+        transition: border-color 0.3s;
+    }
+    .avatar-section:hover{
+        border-color: rgba(200,170,120,0.3);
+    }
+    .avatar-section span{
+        color:#9E8B78;
+        font-size:12px;
+        min-width:70px;
+    }
+    .avatar-section img{
+        width:64px;height:64px;
+        border-radius:50%;
+        border:2px solid rgba(200,170,120,0.15);
+        object-fit:cover;
+        transition: border-color 0.3s;
+    }
+    .avatar-section:hover img{
+        border-color: rgba(200,170,120,0.35);
+    }
+    .submit-btn{
+        display:block;
+        width:100%;
+        padding:11px 0;
+        margin-top:16px;
+        border-radius:10px;
+        background: linear-gradient(135deg, rgba(101,56,0,0.5), rgba(101,56,0,0.3));
+        color:#D4B48C;
+        border:1px solid rgba(200,170,120,0.2);
+        font-size:14px;
+        font-weight:600;
+        letter-spacing:2px;
+        cursor:pointer;
+        transition: all 0.3s;
+    }
+    .submit-btn:hover{
+        background: linear-gradient(135deg, rgba(101,56,0,0.7), rgba(101,56,0,0.5));
+        box-shadow:0 2px 16px rgba(101,56,0,0.25);
+        transform:translateY(-1px);
+    }
+    .error-msg{
+        color:#e88;
+        font-size: 11px;
+        text-align: center;
+        margin-top:8px;
+        min-height:16px;
+    }
+{% endblock %}
+
+{% block person %}
+    <div class="user_panel">
+        <h3>个人信息修改</h3>
+        <form action="" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <p><span>用户网名</span><input type="text" name="username" placeholder="输入新网名"></p>
+            <p><span>旧的密码</span><input type="password" name="old_password" placeholder="当前密码"></p>
+            <p><span>新的密码</span><input type="password" name="new_password" placeholder="新密码"></p>
+            <p><span>再次输入</span><input type="password" name="again_password" placeholder="确认新密码"></p>
+            <div class="avatar-section">
+                <span>头像修改</span>
+                <img src="/media/{{ request.user.avatar }}" alt="" class="avatar_img">
+            </div>
+            <input type="file" class='file' id="avatar" style="display: none;">
+            <input type="button" class="submit submit-btn" value="提交修改">
+            <span class="error_legion error-msg"></span>
+        </form>
+    </div>
+{% endblock %}
+
+{% block js %}
+    let form = document.getElementsByTagName('form')[0];
+    let button = document.getElementsByClassName('submit');
+    let input_file = document.getElementsByClassName('file')[0];
+    let avatar_img = document.getElementsByClassName('avatar_img')[0];
+
+    // 点击头像区域触发文件选择
+    document.querySelector('.avatar-section').addEventListener('click', function(){
+        input_file.click();
+    });
+
+    input_file.addEventListener('change', function(){
+        let filereader = new FileReader()
+        let img_file = input_file.files[0]
+        filereader.readAsDataURL(img_file)
+        filereader.onload = function(){
+            avatar_img.src = filereader.result;
+        }
+     })
+
+    button[0].addEventListener('click',function(){
+        let form_data = new FormData(form);
+        let file = input_file.files[0];
+        if(file){
+            form_data.append('avatar',file);
+        }
+        form_data.append('user_id',{{ request.user.id }});
+        axios({
+            url:'/app01/admin_user/',
+            method:'post',
+            data:form_data,
+        }).then((response)=>{
+            if(response.data.code!==200){
+                let error_legion = document.getElementsByClassName('error_legion')[0];
+                error_legion.innerText = response.data.message;
+            }else{
+                window.location.href = response.data.message;
+            }
+        })
+    })
+
+{% endblock %}

@@ -1,0 +1,190 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>音渡</title>
+    <link rel="shortcut icon" href='{% static 'img/website_loge.svg' %}'>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        html,body{
+            height: 100%;
+            width:100%;
+            font-weight: bolder;
+            background-color: #0a0a0a;
+            color:white;
+            margin:0;
+        }
+        body::before {
+            content:'';
+            position:fixed;
+            top:0;left:0;right:0;bottom:0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(101,56,0,0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(84,54,54,0.12) 0%, transparent 50%);
+            pointer-events:none;
+            z-index:0;
+        }
+        .simple_summery{
+            display: inline-block;
+            border-radius: 16px;
+            border: 1px solid rgba(200, 170, 120, 0.25);
+            height:100%;
+            width:100%;
+            padding:3%;
+            background: rgba(15,12,8,0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(200,170,120,0.08);
+            position:relative;
+            z-index:1;
+        }
+        .simple_summery a{
+            text-decoration: none;
+            transition: color 0.25s ease;
+        }
+        .simple_summery a:hover{
+            color: #D4B48C !important;
+        }
+        .admin_header{
+            text-align: center;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(101,56,0,0.5), rgba(84,54,54,0.4));
+            border: 1px solid rgba(200,170,120,0.2);
+            padding: 16px 20px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.3);
+            position:relative;
+            overflow:hidden;
+        }
+        .admin_header::before {
+            content:'';
+            position:absolute;
+            top:0;left:-100%;
+            width:200%;height:100%;
+            background: linear-gradient(90deg, transparent, rgba(200,170,120,0.04), transparent);
+            animation: headerShine 6s ease-in-out infinite;
+            pointer-events:none;
+        }
+        @keyframes headerShine {
+            0%,100% { transform:translateX(-50%); }
+            50% { transform:translateX(50%); }
+        }
+        .admin_header .back-link{
+            font-size: 12px;
+            float: left;
+            line-height: 50px;
+            color: #9E8B78;
+            transition: color 0.25s;
+        }
+        .admin_header .back-link:hover{
+            color: #D4B48C;
+        }
+        .admin_nav{
+            display:flex;
+            flex-direction:column;
+            align-items:flex-start;
+            gap:10px;
+            padding:0;
+            margin:0;
+            list-style:none;
+        }
+        .admin_nav li{
+            height:44px;
+            width:100%;
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(83,65,24,0.35), rgba(83,65,24,0.18));
+            border: 1px solid rgba(200,170,120,0.12);
+            text-align: left;
+            line-height: 44px;
+            padding-left:16px;
+            margin:0;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            position:relative;
+            overflow:hidden;
+        }
+        .admin_nav li::after {
+            content:'';
+            position:absolute;
+            top:50%;left:50%;
+            width:0;height:0;
+            background: rgba(200,170,120,0.08);
+            border-radius:50%;
+            transform:translate(-50%,-50%);
+            transition: width 0.5s, height 0.5s;
+            pointer-events:none;
+        }
+        .admin_nav li:hover::after{
+            width:200px;height:200px;
+        }
+        .admin_nav li:hover{
+            border-color: rgba(200,170,120,0.35);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            transform: translateY(-2px);
+        }
+        .admin_nav li a{
+            display:block;
+            width:100%;height:100%;
+            color:#C8AA7A;
+            font-size:14px;
+            letter-spacing:1px;
+            text-align:left;
+        }
+
+        {% block css %}
+        {% endblock %}
+
+    </style>
+</head>
+<body>
+<div class="simple_summery">
+    <h1 class="admin_header">
+        <a class="back-link" href="{% url 'home' %}">← 返回主页</a>
+            欢迎你-{{ request.user.username }}-音渡
+    </h1>
+    <ul class="admin_nav">
+        <li><a href="{% url 'app01:AdminUserChange' %}"><i class="bi bi-person-gear"></i> 个人信息</a></li>
+        <li><a href="{% url 'app01:AdminMusicEdit' %}"><i class="bi bi-music-note-beamed"></i> 歌曲管理</a></li>
+        <li><a href="{% url 'app01:AdminTagEdit' %}"><i class="bi bi-tags"></i> 标签管理</a></li>
+        <li><a href="{% url 'app01:AdminCategoryEdit' %}"><i class="bi bi-folder2-open"></i> 分类管理</a></li>
+        <li><a href="{% url 'app01:AdminCommentDelete' %}"><i class="bi bi-chat-dots"></i> 评论删除</a></li>
+        <li><a href="{% url 'app01:LoginOut' %}"><i class="bi bi-box-arrow-right"></i> 退出登录</a></li>
+    </ul>
+</div>
+
+{% block person %}
+{% endblock %}
+
+{% block music %}
+{% endblock %}
+
+{% block tag %}
+{% endblock %}
+
+{% block category %}
+{% endblock %}
+
+{% block comment %}
+{% endblock %}
+
+
+
+{% include 'beianhao.html' %}
+
+<script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+    {% block js %}
+    {% endblock %}
+</script>
+</body>
+</html>
